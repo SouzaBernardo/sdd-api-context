@@ -1,0 +1,253 @@
+{
+  "info": {
+    "name": "Cart API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "cartId", "value": "" },
+    { "key": "itemId", "value": "" },
+    { "key": "userId", "value": "f3b8f1f2-8b88-4f67-bf1e-0a9a8a9f0001" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Healthcheck",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Carts",
+      "item": [
+        {
+          "name": "Criar carrinho",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.id) pm.collectionVariables.set('cartId', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar carrinho — usuário inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"00000000-0000-0000-0000-000000000000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar carrinho — carrinho já aberto (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Buscar carrinho por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/carts/{{cartId}}"
+          }
+        },
+        {
+          "name": "Buscar carrinho — não encontrado (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/carts/00000000-0000-0000-0000-000000000000"
+          }
+        },
+        {
+          "name": "Buscar carrinho — ID inválido (400)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/carts/id-invalido"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "Adicionar item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.itemId) pm.collectionVariables.set('itemId', json.itemId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts/{{cartId}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"prod-1\",\n  \"quantity\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Adicionar item — produto indisponível (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts/{{cartId}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"prod-4\",\n  \"quantity\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Adicionar item — produto inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts/{{cartId}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"prod-999\",\n  \"quantity\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Adicionar item — estoque insuficiente (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts/{{cartId}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"prod-5\",\n  \"quantity\": 999\n}"
+            }
+          }
+        },
+        {
+          "name": "Adicionar item — quantidade inválida (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts/{{cartId}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"prod-1\",\n  \"quantity\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Atualizar quantidade do item",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts/{{cartId}}/items/{{itemId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "Atualizar quantidade — item inexistente (404)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/carts/{{cartId}}/items/00000000-0000-0000-0000-000000000000",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Remover item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/carts/{{cartId}}/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "Remover item — item inexistente (404)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/carts/{{cartId}}/items/00000000-0000-0000-0000-000000000000"
+          }
+        },
+        {
+          "name": "Limpar carrinho",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/carts/{{cartId}}/items"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Checkout",
+      "item": [
+        {
+          "name": "Finalizar carrinho",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/carts/{{cartId}}/checkout"
+          }
+        },
+        {
+          "name": "Finalizar carrinho vazio (409)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/carts/{{cartId}}/checkout"
+          }
+        },
+        {
+          "name": "Finalizar carrinho já finalizado (409)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/carts/{{cartId}}/checkout"
+          }
+        },
+        {
+          "name": "Finalizar carrinho inexistente (404)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/carts/00000000-0000-0000-0000-000000000000/checkout"
+          }
+        }
+      ]
+    }
+  ]
+}
